@@ -136,35 +136,19 @@
   "outputs": [
     {
       "name": "response",
-      "description": "Complete weather information for the location",
-      "type": "WeatherResponse",
+      "description": "Simplified weather information for the location",
+      "type": "CustomWeatherResponse",
       "value": {
         "location_name": "{{inputs.location_name}}",
         "weather": "{{get_weather.weather[0].description}}",
-        "temp": "{{get_weather.main.temp}}",
-        "humidity": "{{get_weather.main.humidity}}",
-        "pressure": "{{get_weather.main.pressure}}",
-        "wind_speed": "{{get_weather.wind.speed}}",
-        "lat": "{{get_coordinates.lat}}",
-        "lon": "{{get_coordinates.lon}}",
-        "country": "{{get_coordinates.country}}",
-        "state": "{{get_coordinates.state}}"
       }
     }
   ],
   "types": {
-    "WeatherResponse": [
+    "CustomWeatherResponse": [
       {
         "location_name": "string",
-        "weather": "string",
-        "temp": "number",
-        "humidity": "number",
-        "pressure": "number",
-        "wind_speed": "number",
-        "lat": "number",
-        "lon": "number",
-        "country": "string",
-        "state": "string"
+        "weather": "string"
       }
     ]
   }
