@@ -1,0 +1,171 @@
+{
+  "name": "get-weather-by-location-name",
+  "description": "Get weather by location name",
+  "version": "0.0.1",
+  "kind": "composition",
+  "manifest_version": 1,
+  "repository": "github.com/tgirotto/get-weather-by-location-name",
+  "license": "MIT",
+  "inputs": [
+    {
+      "name": "location_name",
+      "description": "The name of the location to get weather for",
+      "type": "string",
+      "required": true,
+      "default": null
+    },
+    {
+      "name": "open_weather_api_key",
+      "description": "OpenWeatherMap API key",
+      "type": "string",
+      "required": true,
+      "default": null
+    }
+  ],
+  "steps": [
+    {
+      "id": "get_coordinates",
+      "uses": "starthubhq/openweather-coordinates-by-location-name:0.0.1",
+      "types": {
+        "GeocodingResponse": [
+          {
+            "name": "string",
+            "local_names": {
+              "en": "string",
+              "it": "string", 
+              "fr": "string",
+              "de": "string",
+              "es": "string",
+              "pt": "string",
+              "ru": "string",
+              "zh": "string",
+              "ja": "string",
+              "ko": "string",
+              "ar": "string",
+              "hi": "string"
+            },
+            "lat": "number",
+            "lon": "number", 
+            "country": "string",
+            "state": "string"
+          }
+        ]
+      },
+      "inputs": [
+        {
+          "type": "string",
+          "value": "{{inputs.location_name}}"
+        },
+        {
+          "type": "string",
+          "value": "{{inputs.open_weather_api_key}}"
+        }
+      ],
+      "outputs": [
+        "GeocodingResponse"
+      ]
+    },
+    {
+      "id": "get_weather",
+      "uses": "starthubhq/openweather-current-weather:0.0.1",
+      "types": {
+        "WeatherResponse": {
+          "coord": {
+            "lon": "number",
+            "lat": "number"
+          },
+          "weather": [
+            {
+              "id": "number",
+              "main": "string",
+              "description": "string",
+              "icon": "string"
+            }
+          ],
+          "base": "string",
+          "main": {
+            "temp": "number",
+            "feels_like": "number",
+            "temp_min": "number",
+            "temp_max": "number",
+            "pressure": "number",
+            "humidity": "number",
+            "sea_level": "number",
+            "grnd_level": "number"
+          },
+          "visibility": "number",
+          "wind": {
+            "speed": "number",
+            "deg": "number",
+            "gust": "number"
+          },
+          "clouds": {
+            "all": "number"
+          },
+          "dt": "number",
+          "sys": {
+            "country": "string",
+            "sunrise": "number",
+            "sunset": "number"
+          },
+          "timezone": "number",
+          "id": "number",
+          "name": "string",
+          "cod": "number"
+        }
+      },
+      "inputs": [
+        {
+          "type": "number",
+          "value": "{{get_coordinates.lat}}"
+        },
+        {
+          "type": "number",
+          "value": "{{get_coordinates.lon}}"
+        },
+        {
+          "type": "string",
+          "value": "{{inputs.open_weather_api_key}}"
+        }
+      ],
+      "outputs": [
+        "WeatherResponse"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "response",
+      "description": "Complete weather information for the location",
+      "type": "WeatherResponse",
+      "value": {
+        "location_name": "{{inputs.location_name}}",
+        "weather": "{{get_weather.weather[0].description}}",
+        "temp": "{{get_weather.main.temp}}",
+        "humidity": "{{get_weather.main.humidity}}",
+        "pressure": "{{get_weather.main.pressure}}",
+        "wind_speed": "{{get_weather.wind.speed}}",
+        "lat": "{{get_coordinates.lat}}",
+        "lon": "{{get_coordinates.lon}}",
+        "country": "{{get_coordinates.country}}",
+        "state": "{{get_coordinates.state}}"
+      }
+    }
+  ],
+  "types": {
+    "WeatherResponse": [
+      {
+        "location_name": "string",
+        "weather": "string",
+        "temp": "number",
+        "humidity": "number",
+        "pressure": "number",
+        "wind_speed": "number",
+        "lat": "number",
+        "lon": "number",
+        "country": "string",
+        "state": "string"
+      }
+    ]
+  }
+}
