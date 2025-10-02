@@ -8,25 +8,27 @@
   "license": "MIT",
   "inputs": [
     {
-      "name": "location_name",
-      "description": "The name of the location to get weather for",
-      "type": "string",
-      "required": true,
-      "default": null
-    },
-    {
-      "name": "open_weather_api_key",
-      "description": "OpenWeatherMap API key",
-      "type": "string",
-      "required": true,
-      "default": null
+      "name": "weather_config",
+      "type": "WeatherConfig",
+      "required": true
     }
   ],
-  "steps": [
-    {
-      "id": "get_coordinates",
+  "steps": {
+    "get_coordinates": {
       "uses": "starthubhq/openweather-coordinates-by-location-name:0.0.1",
       "types": {
+        "OpenWeatherConfig": {
+          "location_name": {
+            "description": "The name of the location to get weather for",
+            "type": "string",
+            "required": true
+          },
+          "open_weather_api_key": {
+            "description": "OpenWeatherMap API key",
+            "type": "string",
+            "required": true
+          }
+        },
         "GeocodingResponse": [
           {
             "name": "string",
@@ -53,22 +55,41 @@
       },
       "inputs": [
         {
-          "type": "string",
-          "value": "{{inputs.location_name}}"
-        },
-        {
-          "type": "string",
-          "value": "{{inputs.open_weather_api_key}}"
+          "name": "open_weather_config",
+          "type": "OpenWeatherConfig",
+          "value": {
+            "location_name": "{{inputs[0].location_name}}",
+            "open_weather_api_key": "{{inputs[0].open_weather_api_key}}"
+          }
         }
       ],
       "outputs": [
-        "GeocodingResponse"
+        {
+          "name": "coordinates",
+          "type": "GeocodingResponse"
+        }
       ]
     },
-    {
-      "id": "get_weather",
+    "get_weather": {
       "uses": "starthubhq/openweather-current-weather:0.0.1",
       "types": {
+        "WeatherConfig": {
+          "lat": {
+            "description": "Latitude of the location",
+            "type": "number",
+            "required": true
+          },
+          "lon": {
+            "description": "Longitude of the location", 
+            "type": "number",
+            "required": true
+          },
+          "open_weather_api_key": {
+            "description": "OpenWeatherMap API key",
+            "type": "string",
+            "required": true
+          }
+        },
         "WeatherResponse": {
           "coord": {
             "lon": "number",
@@ -116,35 +137,47 @@
       },
       "inputs": [
         {
-          "type": "number",
-          "value": "{{get_coordinates.lat}}"
-        },
-        {
-          "type": "number",
-          "value": "{{get_coordinates.lon}}"
-        },
-        {
-          "type": "string",
-          "value": "{{inputs.open_weather_api_key}}"
+          "name": "weather_config",
+          "type": "WeatherConfig",
+          "value": {
+            "lat": "{{steps.get_coordinates.outputs[0].lat}}",
+            "lon": "{{steps.get_coordinates.outputs[0].lon}}",
+            "open_weather_api_key": "{{inputs[0].open_weather_api_key}}"
+          }
         }
       ],
       "outputs": [
-        "WeatherResponse"
+        {
+          "name": "weather",
+          "type": "WeatherResponse"
+        }
       ]
     }
-  ],
+  },
   "outputs": [
     {
       "name": "response",
       "description": "Simplified weather information for the location",
       "type": "CustomWeatherResponse",
       "value": {
-        "location_name": "{{inputs.location_name}}",
-        "weather": "{{get_weather.weather[0].description}}",
+        "location_name": "{{inputs[0].location_name}}",
+        "weather": "{{steps.get_weather.outputs[0].weather[0].description}}"
       }
     }
   ],
   "types": {
+    "WeatherConfig": {
+      "location_name": {
+        "description": "The name of the location to get weather for",
+        "type": "string",
+        "required": true
+      },
+      "open_weather_api_key": {
+        "description": "OpenWeatherMap API key",
+        "type": "string",
+        "required": true
+      }
+    },
     "CustomWeatherResponse": [
       {
         "location_name": "string",
