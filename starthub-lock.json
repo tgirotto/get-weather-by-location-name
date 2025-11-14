@@ -15,141 +15,22 @@
   ],
   "steps": {
     "get_coordinates": {
-      "uses": "starthubhq/openweather-coordinates-by-location-name:0.0.1",
-      "types": {
-        "OpenWeatherConfig": {
-          "location_name": {
-            "description": "The name of the location to get weather for",
-            "type": "string",
-            "required": true
-          },
-          "open_weather_api_key": {
-            "description": "OpenWeatherMap API key",
-            "type": "string",
-            "required": true
-          }
-        },
-        "GeocodingResponse": [
-          {
-            "name": "string",
-            "local_names": {
-              "en": "string",
-              "it": "string", 
-              "fr": "string",
-              "de": "string",
-              "es": "string",
-              "pt": "string",
-              "ru": "string",
-              "zh": "string",
-              "ja": "string",
-              "ko": "string",
-              "ar": "string",
-              "hi": "string"
-            },
-            "lat": "number",
-            "lon": "number", 
-            "country": "string",
-            "state": "string"
-          }
-        ]
-      },
+      "uses": "tgirotto/openweather-coordinates-by-location-name:0.0.1",
+      
       "inputs": [
         {
-          "name": "open_weather_config",
-          "type": "OpenWeatherConfig",
-          "value": {
-            "location_name": "{{inputs[0].location_name}}",
-            "open_weather_api_key": "{{inputs[0].open_weather_api_key}}"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "coordinates",
-          "type": "GeocodingResponse"
+          "location_name": "{{inputs[0].location_name}}",
+          "open_weather_api_key": "{{inputs[0].open_weather_api_key}}"
         }
       ]
     },
     "get_weather": {
-      "uses": "starthubhq/openweather-current-weather:0.0.1",
-      "types": {
-        "WeatherConfig": {
-          "lat": {
-            "description": "Latitude of the location",
-            "type": "number",
-            "required": true
-          },
-          "lon": {
-            "description": "Longitude of the location", 
-            "type": "number",
-            "required": true
-          },
-          "open_weather_api_key": {
-            "description": "OpenWeatherMap API key",
-            "type": "string",
-            "required": true
-          }
-        },
-        "WeatherResponse": {
-          "coord": {
-            "lon": "number",
-            "lat": "number"
-          },
-          "weather": [
-            {
-              "id": "number",
-              "main": "string",
-              "description": "string",
-              "icon": "string"
-            }
-          ],
-          "base": "string",
-          "main": {
-            "temp": "number",
-            "feels_like": "number",
-            "temp_min": "number",
-            "temp_max": "number",
-            "pressure": "number",
-            "humidity": "number",
-            "sea_level": "number",
-            "grnd_level": "number"
-          },
-          "visibility": "number",
-          "wind": {
-            "speed": "number",
-            "deg": "number",
-            "gust": "number"
-          },
-          "clouds": {
-            "all": "number"
-          },
-          "dt": "number",
-          "sys": {
-            "country": "string",
-            "sunrise": "number",
-            "sunset": "number"
-          },
-          "timezone": "number",
-          "id": "number",
-          "name": "string",
-          "cod": "number"
-        }
-      },
+      "uses": "tgirotto/openweather-current-weather:0.0.1",
       "inputs": [
         {
-          "name": "weather_config",
-          "type": "WeatherConfig",
-          "value": {
-            "lat": "{{steps.get_coordinates.outputs[0].lat}}",
-            "lon": "{{steps.get_coordinates.outputs[0].lon}}",
-            "open_weather_api_key": "{{inputs[0].open_weather_api_key}}"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "weather",
-          "type": "WeatherResponse"
+          "lat": "{{steps.get_coordinates.outputs[0].lat}}",
+          "lon": "{{steps.get_coordinates.outputs[0].lon}}",
+          "open_weather_api_key": "{{inputs[0].open_weather_api_key}}"
         }
       ]
     }
@@ -167,22 +48,15 @@
   ],
   "types": {
     "WeatherConfig": {
-      "location_name": {
-        "description": "The name of the location to get weather for",
-        "type": "string",
-        "required": true
-      },
-      "open_weather_api_key": {
-        "description": "OpenWeatherMap API key",
-        "type": "string",
-        "required": true
-      }
+      "location_name": "string",
+      "open_weather_api_key": "string"
     },
-    "CustomWeatherResponse": [
-      {
-        "location_name": "string",
-        "weather": "string"
-      }
-    ]
-  }
+    "CustomWeatherResponse": {
+      "location_name": "string",
+      "weather": "string"
+    }
+  },
+  "mirrors": [
+    "https://api.starthub.so/storage/v1/object/public/artifacts/std/get-weather-by-location-name/0.0.1/artifact.zip"
+  ]
 }
